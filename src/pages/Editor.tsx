@@ -52,6 +52,19 @@ export default function EditorPage() {
     }));
   };
 
+  const handleAutoFix = (fixes: Record<string, string>) => {
+    setFiles(prev => {
+      const updated = { ...prev };
+      for (const [fileName, content] of Object.entries(fixes)) {
+        if (updated[fileName]) {
+          updated[fileName] = { ...updated[fileName], content };
+        }
+      }
+      return updated;
+    });
+    toast({ title: 'Auto-fix applied', description: 'Code issues were automatically corrected.' });
+  };
+
   const handleExport = async () => {
     await exportProjectAsZip(project?.name || 'project', files);
     toast({ title: 'Project exported!', description: 'Check your downloads folder.' });
@@ -124,7 +137,7 @@ export default function EditorPage() {
                     <span className="text-sm font-medium">Live Preview</span>
                   </div>
                   <div className="h-[calc(100%-40px)]">
-                    <LivePreview files={files} />
+                    <LivePreview files={files} onAutoFix={handleAutoFix} />
                   </div>
                 </div>
               </ResizablePanel>
